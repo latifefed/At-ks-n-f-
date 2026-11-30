@@ -47,6 +47,9 @@ SINIF_BILGILERI = {
     }
 }
 
+model_katmanlari = [layer.__class__.__name__.lower() for layer in model.layers]
+icerde_rescaling_var = any("rescaling" in k for k in model_katmanlari)
+
 secim = st.radio("Görsel Kaynağı Seçin:", ("📁 Dosyadan Fotoğraf Yükle", "📷 Kamerayla Çek"), horizontal=True)
 
 gorsel = None
@@ -65,6 +68,10 @@ if gorsel is not None:
     with st.spinner("Yapay zeka görseli sınıflandırıyor..."):
         img_resized = gorsel.resize((224, 224))
         img_array = np.array(img_resized, dtype=np.float32)
+        
+        if not icerde_rescaling_var:
+            img_array = tf.keras.applications.mobilenet_v2.preprocess_input(img_array)
+            
         img_array = np.expand_dims(img_array, axis=0)
         
         tahminler = model.predict(img_array)[0]
